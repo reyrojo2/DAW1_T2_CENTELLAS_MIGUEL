@@ -1,0 +1,165 @@
+openapi: 3.0.0
+info:
+  title: API Atencion
+  version: 1.0.0
+  description: API para gestión de atenciones médicas
+
+servers:
+  - url: http://localhost:8080/api
+
+paths:
+
+  /atenciones:
+    get:
+      summary: Listar todas las atenciones
+      responses:
+        '200':
+          description: Lista de atenciones
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AtencionDTO'
+
+    post:
+      summary: Crear una atención
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AtencionDTO'
+      responses:
+        '201':
+          description: Atención creada
+        '400':
+          description: Datos inválidos o faltantes
+
+  /atenciones/historial:
+    get:
+      summary: Obtener historial de un paciente
+      parameters:
+        - name: nombrePaciente
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: apellidoPaciente
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Historial encontrado (ordenado por fecha desc)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AtencionDTO'
+        '404':
+          description: No se encontraron atenciones
+        '400':
+          description: Parámetros inválidos
+
+  /atenciones/rango:
+    get:
+      summary: Listar atenciones por rango de fechas
+      parameters:
+        - name: fechaInicio
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: fechaFin
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Lista de atenciones en el rango
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AtencionDTO'
+        '404':
+          description: No se encontraron atenciones
+        '400':
+          description: Parámetros inválidos
+
+  /atenciones/{id}:
+    put:
+      summary: Actualizar una atención
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AtencionDTO'
+      responses:
+        '201':
+          description: Atención actualizada
+        '400':
+          description: ID no existe o datos inválidos
+
+    delete:
+      summary: Eliminar una atención
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Eliminado correctamente
+        '404':
+          description: No existe la atención
+
+components:
+  schemas:
+
+    AtencionDTO:
+      type: object
+      required:
+        - nombrePaciente
+        - apellidoPaciente
+        - nombreMedico
+        - apellidoMedico
+        - fechaAtencion
+      properties:
+        id:
+          type: integer
+          example: 1
+        nombrePaciente:
+          type: string
+          example: Juan
+        apellidoPaciente:
+          type: string
+          example: Perez
+        nombreMedico:
+          type: string
+          example: Carlos
+        apellidoMedico:
+          type: string
+          example: Ramirez
+        fechaAtencion:
+          type: string
+          format: date
+          example: 2026-04-10
+        referencia:
+          type: string
+          example: Control general
